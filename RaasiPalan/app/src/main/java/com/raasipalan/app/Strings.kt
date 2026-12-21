@@ -111,6 +111,18 @@ object L {
         "town" to arrayOf("Town / Area (optional)", "ஊர் / பகுதி (விருப்பம்)", "ఊరు / ప్రాంతం (ఐచ్ఛికం)", "गाँव/क्षेत्र (वैकल्पिक)"),
         "selected" to arrayOf("Selected", "தேர்ந்தெடுக்கப்பட்டது", "ఎంచుకున్నది", "चयनित"),
 
+        // Jaathagam > Share as PDF
+        "sharePdf" to arrayOf("Share as PDF", "PDF ஆகப் பகிர்", "PDFగా షేర్ చేయండి", "PDF के रूप में शेयर करें"),
+        "pdfFail" to arrayOf(
+            "Couldn't create the PDF. Please try again.",
+            "PDF உருவாக்க முடியவில்லை. மீண்டும் முயலுங்கள்.",
+            "PDF తయారు చేయలేకపోయాం. మళ్ళీ ప్రయత్నించండి.",
+            "PDF नहीं बन सका। कृपया फिर से कोशिश करें।"
+        ),
+        "birthDetails" to arrayOf("Birth details", "பிறப்பு விவரங்கள்", "జనన వివరాలు", "जन्म विवरण"),
+        "planet" to arrayOf("Planet", "கிரகம்", "గ్రహం", "ग्रह"),
+        "period" to arrayOf("Period", "காலம்", "కాలం", "अवधि"),
+
         // Settings > More
         "more" to arrayOf("More", "மேலும்", "మరిన్ని", "और"),
         "refer" to arrayOf("Refer a friend", "நண்பருக்குப் பரிந்துரைக்க", "స్నేహితుడికి సిఫార్సు చేయండి", "मित्र को सुझाएँ"),

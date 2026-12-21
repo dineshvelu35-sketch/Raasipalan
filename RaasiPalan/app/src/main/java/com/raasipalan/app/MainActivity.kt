@@ -3,6 +3,7 @@ package com.raasipalan.app
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
+import android.widget.Toast
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
@@ -556,6 +558,7 @@ fun JaathagamScreen(lang: Int, store: Store, onMyRaasi: (Int) -> Unit) {
                     Text(L.t("lagnam", lang) + ": " + L.GLYPH[ascR] + " " + L.RAASI[lang][ascR] + "  " + deg(j.asc), fontWeight = FontWeight.Bold)
                 }
             }
+            SharePdfButton(j, store, lang)
             Text(L.t("chart", lang), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             SouthChart(j, lang)
             Text(L.f("retroNote", lang, L.RETRO[lang]), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -593,6 +596,64 @@ fun JaathagamScreen(lang: Int, store: Store, onMyRaasi: (Int) -> Unit) {
             Text(L.t("note", lang), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** "Share as PDF" for the calculated jaathagam. Builds the file off the main thread, then opens the share sheet. */
+@Composable
+fun SharePdfButton(j: Astro.Jaatha, store: Store, lang: Int) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    Button(
+        onClick = {
+            val birth = store.birth
+            if (birth == null) {
+                Toast.makeText(ctx, L.t("pdfFail", lang), Toast.LENGTH_SHORT).show()
+                return@Button
+            }
+            busy = true
+            scope.launch {
+                val file = withContext(Dispatchers.Default) {
+                    runCatching { JaathagamPdf.write(ctx.applicationContext, j, birth, lang) }.getOrNull()
+                }
+                busy = false
+                if (file == null) {
+                    Toast.makeText(ctx, L.t("pdfFail", lang), Toast.LENGTH_SHORT).show()
+                } else {
+                    try {
+                        JaathagamPdf.share(ctx, file, L.t("shareVia", lang))
+                    } catch (e: Exception) {
+                        Toast.makeText(ctx, L.t("noApp", lang), Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        },
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
+        else PdfGlyph(LocalContentColor.current)
+        Spacer(Modifier.width(10.dp))
+        Text(L.t("sharePdf", lang))
+    }
+}
+
+/** Small hand-drawn document mark (page with a folded corner and two text lines), no icon font. */
+@Composable
+fun PdfGlyph(tint: Color) {
+    Canvas(Modifier.size(18.dp)) {
+        val s = size.minDimension; val sw = s * 0.09f
+        val l = s * 0.18f; val r = s * 0.82f; val t = s * 0.06f; val b = s * 0.94f; val f = s * 0.26f
+        drawLine(tint, Offset(l, t), Offset(r - f, t), sw, StrokeCap.Round)
+        drawLine(tint, Offset(r - f, t), Offset(r, t + f), sw, StrokeCap.Round)
+        drawLine(tint, Offset(r, t + f), Offset(r, b), sw, StrokeCap.Round)
+        drawLine(tint, Offset(r, b), Offset(l, b), sw, StrokeCap.Round)
+        drawLine(tint, Offset(l, b), Offset(l, t), sw, StrokeCap.Round)
+        drawLine(tint, Offset(r - f, t), Offset(r - f, t + f), sw, StrokeCap.Round)
+        drawLine(tint, Offset(r - f, t + f), Offset(r, t + f), sw, StrokeCap.Round)
+        drawLine(tint, Offset(s * 0.32f, s * 0.56f), Offset(s * 0.68f, s * 0.56f), sw, StrokeCap.Round)
+        drawLine(tint, Offset(s * 0.32f, s * 0.74f), Offset(s * 0.6f, s * 0.74f), sw, StrokeCap.Round)
     }
 }
 

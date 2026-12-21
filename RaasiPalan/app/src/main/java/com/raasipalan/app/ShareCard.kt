@@ -45,7 +45,7 @@ object ShareCard {
             .build()
 
     /** Draws the same 12-spoke chakra mark used for the launcher icon, at an arbitrary size. */
-    private fun drawMark(c: Canvas, cx: Float, cy: Float, r: Float) {
+    fun drawMark(c: Canvas, cx: Float, cy: Float, r: Float) {
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MAROON; style = Paint.Style.FILL }
         c.drawCircle(cx, cy, r, fill)
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; style = Paint.Style.STROKE; strokeWidth = r * 0.035f }

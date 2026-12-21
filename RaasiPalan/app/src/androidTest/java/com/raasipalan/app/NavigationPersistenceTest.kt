@@ -91,6 +91,8 @@ class NavigationPersistenceTest {
         // Same reasoning as above: the result card renders well below the fold once the chart,
         // planet table etc. are added above it, so check it exists rather than that it's in view.
         composeTestRule.onAllNodesWithText(L.t("lagnam", 0), substring = true).assertCountEquals(1)
+        // "Share as PDF" appears once the jaathagam is calculated.
+        composeTestRule.onAllNodesWithText(L.t("sharePdf", 0)).assertCountEquals(1)
 
         // 7) Persistence: a brand-new Store instance (simulating a fresh process) must read back
         // the same language, theme and birth data -- not just what's held in Compose state.
