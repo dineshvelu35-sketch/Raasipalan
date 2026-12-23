@@ -3,6 +3,7 @@ package com.raasipalan.app
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -44,31 +45,26 @@ object ShareCard {
             .setIncludePad(false)
             .build()
 
-    /** Draws the same 12-spoke chakra mark used for the launcher icon, at an arbitrary size. */
-    fun drawMark(c: Canvas, cx: Float, cy: Float, r: Float) {
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MAROON; style = Paint.Style.FILL }
-        c.drawCircle(cx, cy, r, fill)
-        val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; style = Paint.Style.STROKE; strokeWidth = r * 0.035f }
-        c.drawCircle(cx, cy, r * 0.84f, ring)
-        val spoke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = GOLD; style = Paint.Style.STROKE; strokeWidth = r * 0.075f; strokeCap = Paint.Cap.ROUND
-        }
-        for (i in 0 until 12) {
-            val a = Math.toRadians((i * 30 - 90).toDouble())
-            val x1 = cx + (r * 0.34f) * Math.cos(a).toFloat(); val y1 = cy + (r * 0.34f) * Math.sin(a).toFloat()
-            val x2 = cx + (r * 0.78f) * Math.cos(a).toFloat(); val y2 = cy + (r * 0.78f) * Math.sin(a).toFloat()
-            c.drawLine(x1, y1, x2, y2, spoke)
-        }
-        val bindu = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; style = Paint.Style.FILL }
-        c.drawCircle(cx, cy, r * 0.14f, bindu)
+    @Volatile private var logoCache: Bitmap? = null
+
+    /** The app logo (golden zodiac wheel on maroon), decoded once from res/drawable-nodpi/logo_round.png. */
+    fun logo(ctx: Context): Bitmap =
+        logoCache ?: BitmapFactory.decodeResource(ctx.resources, R.drawable.logo_round).also { logoCache = it }
+
+    /** Draws [bmp] as a round mark of radius [r] centred on (cx, cy). */
+    fun drawLogo(c: Canvas, bmp: Bitmap, cx: Float, cy: Float, r: Float) {
+        c.drawBitmap(bmp, null, RectF(cx - r, cy - r, cx + r, cy + r), Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
     }
+
+    /** Same logo as the launcher icon, at any size. */
+    fun drawMark(ctx: Context, c: Canvas, cx: Float, cy: Float, r: Float) = drawLogo(c, logo(ctx), cx, cy, r)
 
     /**
      * Renders the card for one raasi's reading. [sections] is (label, bodyLines) for
      * General/Career/Finance/Love/Health, already localised.
      */
     fun render(
-        raasiLabel: String, glyph: String, dateLabel: String, stars: String,
+        ctx: Context, raasiLabel: String, glyph: String, dateLabel: String, stars: String,
         alerts: List<String>, sections: List<Pair<String, List<String>>>,
         luckyNumLabel: String, luckyNum: String, luckyColLabel: String, luckyCol: String,
         footer: String
@@ -79,7 +75,7 @@ object ShareCard {
         // Header: mark + app name + date
         val headerH = 96f
         blocks.add(Block(headerH) { c, y ->
-            drawMark(c, PAD + 44f, y + headerH / 2f, 44f)
+            drawMark(ctx, c, PAD + 44f, y + headerH / 2f, 44f)
             val name = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = MAROON; textSize = 40f; typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD) }
             c.drawText("Raasi Palan", PAD + 104f, y + headerH / 2f - 6f, name)
             val date = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = MUTED; textSize = 26f }

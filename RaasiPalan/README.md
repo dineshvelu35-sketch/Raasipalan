@@ -5,7 +5,7 @@
 - Covers 50 years: **2025–2074** (change `START_YEAR` / `END_YEAR` in `Gochara.kt`).
 - **Birthplace:** offline Country → State/UT → District picker (`Places.kt`, ~770 districts, India-wide, IST throughout) with an optional free-text town, plus a short overseas-city list for the diaspora; the lat/lon/UTC fields stay editable for manual fine-tuning.
 - **Sharing:** Share as text, or as a dynamically-sized image card (`ShareCard.kt`) via the system share sheet.
-- **Look:** temple-maroon / turmeric-gold palette and a 12-house chakra mark (launcher, splash, nav icons, share-card header) in place of the earlier generic purple theme and emoji tab icons.
+- **Look:** temple-maroon / turmeric-gold palette. Logo: the golden zodiac wheel on maroon (launcher icon, splash, share-card and PDF header; Play icon in `store/play-icon-512.png`).
 
 ## How the palan is made
 All readings come from real planetary positions (Lahiri sidereal), using classical gochara rules counted from the Moon sign. Nothing is random.

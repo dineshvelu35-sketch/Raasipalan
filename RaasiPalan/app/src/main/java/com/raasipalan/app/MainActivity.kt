@@ -267,9 +267,10 @@ fun buildShareText(lang: Int, p: Gochara.Reading, title: String): String {
 }
 
 /** Image-card version of the same reading, for "Share as image"; sizing happens inside ShareCard. */
-fun buildShareBitmap(lang: Int, p: Gochara.Reading, title: String): android.graphics.Bitmap {
+fun buildShareBitmap(ctx: Context, lang: Int, p: Gochara.Reading, title: String): android.graphics.Bitmap {
     val r = p.raasi; val lp = p.luckyPlanet
     return ShareCard.render(
+        ctx,
         raasiLabel = L.RAASI[lang][r], glyph = L.GLYPH[r], dateLabel = title,
         stars = "★".repeat(p.stars) + "☆".repeat(5 - p.stars),
         alerts = p.alerts.map { alertText(it, lang) },
@@ -385,7 +386,7 @@ fun Detail(lang: Int, p: Gochara.Reading, title: String, monthly: Boolean, onBac
                 modifier = Modifier.weight(1f)
             ) { Text(L.t("shareText", lang), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             Button(
-                onClick = { ShareCard.shareImage(ctx, buildShareBitmap(lang, p, title), L.t("shareVia", lang)) },
+                onClick = { ShareCard.shareImage(ctx, buildShareBitmap(ctx, lang, p, title), L.t("shareVia", lang)) },
                 modifier = Modifier.weight(1f)
             ) { Text(L.t("shareImage", lang), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }

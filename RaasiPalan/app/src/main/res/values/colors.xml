@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash_bg">#FFFBF2</color>
+    <!-- Sampled from the logo artwork's own background so the icon layers meet seamlessly. -->
+    <color name="ic_launcher_background">#6B0327</color>
 </resources>

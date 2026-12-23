@@ -19,6 +19,8 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class ShareCardTest {
 
+    private val ctx get() = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+
     private fun longReading(): Gochara.Reading {
         val today = Gochara.clamp(LocalDate.now())
         val base = Gochara.daily(today, 5.5).first()
@@ -52,8 +54,8 @@ class ShareCardTest {
         val short = Gochara.daily(Gochara.clamp(LocalDate.now()), 5.5).first()
         val long = longReading()
 
-        val shortBmp = buildShareBitmap(lang, short, "இன்று")
-        val longBmp = buildShareBitmap(lang, long, "இன்று")
+        val shortBmp = buildShareBitmap(ctx, lang, short, "இன்று")
+        val longBmp = buildShareBitmap(ctx, lang, long, "இன்று")
 
         // Fixed card width regardless of content length.
         assertEquals(1080, shortBmp.width)
@@ -74,8 +76,20 @@ class ShareCardTest {
     fun shareBitmap_allFourLanguages_renderWithoutError() {
         val reading = longReading()
         for (lang in 0..3) {
-            val bmp = buildShareBitmap(lang, reading, "Test")
+            val bmp = buildShareBitmap(ctx, lang, reading, "Test")
             assertTrue(bmp.height > 0)
         }
+    }
+
+    @Test
+    fun newLogo_isBundledAndDecodes() {
+        val logo = ShareCard.logo(ctx)
+        assertEquals(512, logo.width)
+        assertEquals(512, logo.height)
+        // Centre of the artwork is the pale sun disc; a corner is transparent (round crop).
+        assertTrue(android.graphics.Color.alpha(logo.getPixel(0, 0)) < 20)
+        assertTrue(android.graphics.Color.alpha(logo.getPixel(256, 256)) > 240)
+        // Launcher icon resolves to the new adaptive icon.
+        assertTrue(ctx.packageManager.getApplicationInfo(ctx.packageName, 0).icon != 0)
     }
 }

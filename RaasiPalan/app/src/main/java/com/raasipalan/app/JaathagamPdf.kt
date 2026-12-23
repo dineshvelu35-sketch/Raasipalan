@@ -2,6 +2,7 @@ package com.raasipalan.app
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -129,7 +130,7 @@ object JaathagamPdf {
         try {
             val pg = Pager(doc, L.t("app", lang))
             pg.newPage()
-            header(pg, lang)
+            header(pg, lang, ShareCard.logo(ctx))
             birthDetails(pg, b, lang)
             summary(pg, j, lang)
             chart(pg, j, b, lang)
@@ -161,9 +162,11 @@ object JaathagamPdf {
 
     // ---- sections ---------------------------------------------------------------------------
 
-    private fun header(pg: Pager, lang: Int) {
+    private fun header(pg: Pager, lang: Int, logo: Bitmap) {
         val r = 20f
-        ShareCard.drawMark(pg.c, M + r, pg.y + r, r)
+        // ~4x the printed size is plenty sharp and keeps the embedded image (and the PDF) small.
+        val small = Bitmap.createScaledBitmap(logo, 160, 160, true)
+        ShareCard.drawLogo(pg.c, small, M + r, pg.y + r, r)
         val name = paint(22f, MAROON, serif = true)
         val sub = paint(12f, GOLD, bold = true)
         pg.c.drawText(L.t("app", lang), M + 2 * r + 12f, pg.y + 19f, name)
